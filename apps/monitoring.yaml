@@ -21,7 +21,7 @@ spec:
         valueFiles:
           - $values/values/monitoring.yaml
     # 2. This repo, so the chart can read values/monitoring.yaml
-    - repoURL: https://github.com/yassinsuleiman/golden-path-gitops.git
+    - repoURL: git@github.com:yassinsuleiman/golden-path-gitops.git
       targetRevision: main
       ref: values
   destination:

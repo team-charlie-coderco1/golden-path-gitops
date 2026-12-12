@@ -24,11 +24,11 @@ spec:
         valueFiles:
           - $values/values/cert-manager.yaml
     # 2. This repo, so the chart can read values/cert-manager.yaml
-    - repoURL: https://github.com/yassinsuleiman/golden-path-gitops.git
+    - repoURL: git@github.com:yassinsuleiman/golden-path-gitops.git
       targetRevision: main
       ref: values
     # 3. The issuers (plain YAML). Not recursive, so placeholders/ is never applied.
-    - repoURL: https://github.com/yassinsuleiman/golden-path-gitops.git
+    - repoURL: git@github.com:yassinsuleiman/golden-path-gitops.git
       targetRevision: main
       path: manifests/cert-manager
       directory:

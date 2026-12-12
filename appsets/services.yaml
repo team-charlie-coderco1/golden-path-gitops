@@ -20,7 +20,8 @@ spec:
   goTemplateOptions: ["missingkey=error"]
   generators:
     - git:
-        repoURL: https://github.com/yassinsuleiman/golden-path-gitops.git
+        requeueAfterSeconds: 60
+        repoURL: git@github.com:yassinsuleiman/golden-path-gitops.git
         revision: main
         directories:
           - path: services/*
@@ -34,7 +35,7 @@ spec:
       project: default
       sources:
         # 1. The shared chart, from this repo
-        - repoURL: https://github.com/yassinsuleiman/golden-path-gitops.git
+        - repoURL: git@github.com:yassinsuleiman/golden-path-gitops.git
           targetRevision: main
           path: charts/service
           helm:
@@ -42,7 +43,7 @@ spec:
             valueFiles:
               - '$values/services/{{ .path.basename }}/values.yaml'
         # 2. This repo again, so the chart can read the service's values.yaml
-        - repoURL: https://github.com/yassinsuleiman/golden-path-gitops.git
+        - repoURL: git@github.com:yassinsuleiman/golden-path-gitops.git
           targetRevision: main
           ref: values
       destination:
