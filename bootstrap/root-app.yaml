@@ -1,0 +1,42 @@
+# The root app. Apply this ONCE, after Argo CD is running:
+#
+#   kubectl apply -n argocd -f bootstrap/root-app.yaml
+#
+# It tells Argo CD to read apps/ (the platform apps) and appsets/ (the
+# ApplicationSet that creates one Application per folder in services/).
+# From then on, everything is changed by a PR to this repo.
+#
+# This file lives in bootstrap/, which Argo does not watch, so the root app
+# does not manage itself.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    # Deleting "root" deletes every Application it created, and everything
+    # those created, including Traefik's load balancer.
+    # docs/teardown.md step 1: kubectl -n argocd delete application root
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/yassinsuleiman/golden-path-gitops.git
+      targetRevision: main
+      path: apps
+    - repoURL: https://github.com/yassinsuleiman/golden-path-gitops.git
+      targetRevision: main
+      path: appsets
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m

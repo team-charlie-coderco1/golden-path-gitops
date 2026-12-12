@@ -1,0 +1,48 @@
+# Traefik: the chart, our values, and the wildcard certificate, in one Application.
+# Chart version is pinned to one exact number. No ranges, no floating tags.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers:
+    # Deleting this Application deletes Traefik's Service, which removes the
+    # network load balancer. docs/teardown.md step 1 relies on this.
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    # 1. The chart
+    - repoURL: https://traefik.github.io/charts
+      chart: traefik
+      targetRevision: 42.3.0
+      helm:
+        releaseName: traefik
+        valueFiles:
+          - $values/values/traefik.yaml
+    # 2. This repo, so the chart can read values/traefik.yaml
+    - repoURL: https://github.com/yassinsuleiman/golden-path-gitops.git
+      targetRevision: main
+      ref: values
+    # 3. The wildcard Certificate and the default TLS store (plain YAML)
+    - repoURL: https://github.com/yassinsuleiman/golden-path-gitops.git
+      targetRevision: main
+      path: manifests/traefik
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m

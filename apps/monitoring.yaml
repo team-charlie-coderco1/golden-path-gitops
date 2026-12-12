@@ -1,0 +1,43 @@
+# Monitoring: kube-prometheus-stack (Prometheus, Grafana, exporters).
+# Chart version is pinned to one exact number. No ranges, no floating tags.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    # 1. The chart
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: 96.2.0
+      helm:
+        releaseName: monitoring
+        valueFiles:
+          - $values/values/monitoring.yaml
+    # 2. This repo, so the chart can read values/monitoring.yaml
+    - repoURL: https://github.com/yassinsuleiman/golden-path-gitops.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # The Prometheus CRDs are too big for a normal apply.
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m

@@ -1,0 +1,19 @@
+# One wildcard certificate for the whole platform. cert-manager asks Let's Encrypt
+# for it, proves we own the domain through DNS, and keeps it renewed.
+# The certificate is saved as the Secret "wildcard-tls" in the traefik namespace.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard
+  namespace: traefik
+  annotations:
+    # Needs the cert-manager CRDs and the issuer, which come from the cert-manager Application.
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  secretName: wildcard-tls
+  issuerRef:
+    name: letsencrypt-staging # change to letsencrypt-production once staging works
+    kind: ClusterIssuer
+  dnsNames:
+    - "*.REPLACE_ME_DOMAIN"
