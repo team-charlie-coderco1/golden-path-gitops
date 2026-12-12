@@ -11,9 +11,9 @@ service:
   annotations:
     # A network load balancer, not the old classic one.
     service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
-    # Tags on the load balancer so it shows up in cost reports and in the
-    # docs/verify-clean.md checks. Fill in the real values before first sync.
-    service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: "Team=REPLACE_ME,Service=platform,Environment=REPLACE_ME,CostCentre=REPLACE_ME"
+    # Tags on the load balancer so it shows up in cost reports. Same values as
+    # the platform root's default_tags (terraform/platform).
+    service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: "Team=platform,Service=platform,Environment=shared,CostCentre=engineering"
 
 # The Traefik dashboard is not exposed. Nobody should reach it from the internet.
 ingressRoute:
