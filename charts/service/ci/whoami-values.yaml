@@ -1,0 +1,18 @@
+# For trying the chart on a kind cluster with a small public test image.
+# traefik/whoami answers on /health. The env var moves it off port 80, because
+# the chart runs the container as a non-root user.
+team: payments
+owner: team-charlie
+image:
+  repository: traefik/whoami
+  tag: v1.10.3
+port: 8080
+probes:
+  liveness:
+    path: /health
+  readiness:
+    path: /health
+env:
+  WHOAMI_PORT_NUMBER: "8080"
+ingress:
+  enabled: false

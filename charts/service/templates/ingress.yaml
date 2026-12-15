@@ -1,0 +1,30 @@
+{{- if .Values.ingress.enabled }}
+{{- $host := default (printf "%s.%s" (include "service.name" .) .Values.domain) .Values.ingress.host }}
+# No secretName on purpose: Traefik serves the default wildcard certificate (the TLSStore).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "service.name" . }}
+  labels:
+    {{- include "service.labels" . | nindent 4 }}
+  annotations:
+    {{- include "service.annotations" . | nindent 4 }}
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - {{ $host | quote }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "service.name" . }}
+                port:
+                  name: http
+{{- end }}

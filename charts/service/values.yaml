@@ -1,0 +1,65 @@
+# Defaults for the shared service chart (web workload).
+#
+# A service only sets what is different, in services/<name>/values.yaml.
+# The service name is the Helm release name, which Argo CD sets from the folder name.
+#
+# These have no default and the chart stops with a clear message if they are missing:
+#   team, owner, image.repository, image.tag, probes.liveness.path, probes.readiness.path
+#
+# Label values (team, environment) may only use letters, numbers, - _ and .
+
+# The squad that owns the service. Becomes the "team" label.
+team: ""
+# A person or team to contact. Becomes the "owner" annotation.
+owner: ""
+# Becomes the "environment" label.
+environment: dev
+
+# The service is served at https://<name>.<domain>
+domain: linkly-platform.click
+
+replicaCount: 1
+
+image:
+  # Full repository, for example 673664038538.dkr.ecr.eu-west-2.amazonaws.com/orders
+  repository: ""
+  # The commit SHA of the build. Also becomes the "version" label.
+  tag: ""
+  # Optional. If set (sha256:...), the image is pulled by digest and the tag is only a label.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+# The port the container listens on.
+port: 8080
+
+# Both paths are required. Example: /healthz and /readyz
+probes:
+  liveness:
+    path: ""
+    initialDelaySeconds: 5
+    periodSeconds: 10
+  readiness:
+    path: ""
+    initialDelaySeconds: 3
+    periodSeconds: 5
+
+# Always set. Small on purpose, to fit the small cluster.
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+# Plain environment variables, for example  LOG_LEVEL: info
+# Do not put secrets here.
+env: {}
+
+# The container runs as this user ID. It must be a number, not a name.
+runAsUser: 65532
+
+ingress:
+  enabled: true
+  # Leave empty to use <name>.<domain>
+  host: ""
