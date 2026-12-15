@@ -1,0 +1,14 @@
+# Tells Traefik to use the wildcard certificate for every host that does not
+# bring its own. The store must be named "default" for that to work.
+apiVersion: traefik.io/v1alpha1
+kind: TLSStore
+metadata:
+  name: default
+  namespace: traefik
+  annotations:
+    # The TLSStore CRD comes from the Traefik chart in the same sync.
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  defaultCertificate:
+    secretName: wildcard-tls

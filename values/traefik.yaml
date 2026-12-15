@@ -1,0 +1,34 @@
+# Traefik values. Chart: traefik 42.3.0 (see apps/traefik.yaml).
+
+# Two copies so one node can go down. Each is small.
+deployment:
+  replicas: 2
+
+# ONE network load balancer for the whole platform. Every service goes through it.
+# More than one load balancer costs money and is easy to leave behind at teardown.
+service:
+  type: LoadBalancer
+  annotations:
+    # A network load balancer, not the old classic one.
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+    # Tags on the load balancer so it shows up in cost reports. Same values as
+    # the platform root's default_tags (terraform/platform).
+    service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: "Team=platform,Service=platform,Environment=shared,CostCentre=engineering"
+
+# The Traefik dashboard is not exposed. Nobody should reach it from the internet.
+ingressRoute:
+  dashboard:
+    enabled: false
+
+# Small limits: Traefik needs very little for demo traffic.
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi # enough for a few services and a handful of routes
+
+# TLS: the wildcard certificate comes from manifests/traefik/ (a Certificate for
+# *.<domain> and a TLSStore named "default" that points at it). Traefik uses it
+# for every host that does not bring its own certificate.

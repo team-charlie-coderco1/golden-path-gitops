@@ -1,0 +1,51 @@
+# cert-manager: the chart, our values, and the issuers, in one Application.
+# Chart version is pinned to one exact number. No ranges, no floating tags.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+  annotations:
+    # Only has an effect when this file is synced by a parent app.
+    # Order: cert-manager (0) before Traefik (2) and monitoring (2).
+    argocd.argoproj.io/sync-wave: "0"
+  finalizers:
+    # Deleting the Application deletes what it created.
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    # 1. The chart
+    - repoURL: https://charts.jetstack.io
+      chart: cert-manager
+      targetRevision: v1.21.3
+      helm:
+        releaseName: cert-manager
+        valueFiles:
+          - $values/values/cert-manager.yaml
+    # 2. This repo, so the chart can read values/cert-manager.yaml
+    - repoURL: git@github.com:yassinsuleiman/golden-path-gitops.git
+      targetRevision: main
+      ref: values
+    # 3. The issuers (plain YAML). Not recursive, so placeholders/ is never applied.
+    - repoURL: git@github.com:yassinsuleiman/golden-path-gitops.git
+      targetRevision: main
+      path: manifests/cert-manager
+      directory:
+        recurse: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m

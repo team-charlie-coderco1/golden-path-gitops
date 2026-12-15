@@ -1,0 +1,35 @@
+# cert-manager values. Chart: cert-manager v1.21.3 (see apps/cert-manager.yaml).
+
+# Install the CRDs with the chart, and keep them if the chart is removed
+# (deleting the CRDs would delete every certificate).
+crds:
+  enabled: true
+  keep: true
+
+# Small limits: three light pods on a two-node cluster.
+# Requests are what the pod is guaranteed. Limits stop one pod using a whole node.
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    cpu: 100m
+    memory: 128Mi # the controller sits well under this with a handful of certificates
+
+webhook:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 50m
+      memory: 64Mi # only answers validation calls
+
+cainjector:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 192Mi # caches the objects it injects into, so it needs more than the webhook

@@ -1,0 +1,91 @@
+# kube-prometheus-stack values. Chart: kube-prometheus-stack 96.2.0 (see apps/monitoring.yaml).
+# Sized for a two-node cluster that is torn down between sessions.
+# Every limit has a reason next to it.
+
+# No Alertmanager for now: nobody is paged from a demo cluster, and it is one
+# less pod. Turn it on when there is somewhere to send alerts.
+alertmanager:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    # Keep two days of data. Short on purpose: the cluster does not live long.
+    retention: 2d
+    # Stop at 1GB even if two days is not reached, so the disk never fills.
+    retentionSize: 1GB
+    # Data goes on a temporary disk (emptyDir), not an EBS volume. Nothing to
+    # pay for or clean up at teardown. The cost: data is lost when the pod restarts.
+    storageSpec:
+      emptyDir:
+        sizeLimit: 2Gi # a little more than retentionSize
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi # biggest pod in the stack; this is where most of the memory goes
+    # Pick up ServiceMonitors and PodMonitors from every namespace, not only the
+    # ones with this chart's label. Without this, the services' own dashboards stay empty.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+
+grafana:
+  enabled: true
+  # No saved disk for Grafana. Dashboards come from the chart and from code.
+  persistence:
+    enabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi # enough for a few dashboards and one or two viewers
+  sidecar:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        cpu: 50m
+        memory: 128Mi # 64Mi was OOMKilled in the kind test: the sidecars start a Kubernetes client
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi # only reconciles a few objects
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 50m
+      memory: 96Mi # grows with the number of objects, which is small here
+
+prometheus-node-exporter:
+  # Runs on every node, so keep it tiny.
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      cpu: 50m
+      memory: 32Mi
+
+# EKS runs the control plane, so these cannot be scraped. Turning them off
+# removes targets that would always be down and alerts that would always fire.
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
