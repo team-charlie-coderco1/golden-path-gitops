@@ -16,4 +16,4 @@ spec:
     name: letsencrypt-staging # change to letsencrypt-production once staging works
     kind: ClusterIssuer
   dnsNames:
-    - "*.REPLACE_ME_DOMAIN"
+    - "*.linkly-platform.click"
