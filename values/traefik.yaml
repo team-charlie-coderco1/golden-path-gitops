@@ -4,13 +4,16 @@
 deployment:
   replicas: 2
 
-# ONE network load balancer for the whole platform. Every service goes through it.
+# ONE load balancer for the whole platform. Every service goes through it.
 # More than one load balancer costs money and is easy to leave behind at teardown.
 service:
   type: LoadBalancer
   annotations:
-    # A network load balancer, not the old classic one.
-    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+    # FALLBACK: this is a classic load balancer, because the AWS account cannot
+    # create network load balancers yet (OperationNotPermitted on ELBv2
+    # CreateLoadBalancer, AWS Support case (not yet raised).
+    # When AWS lifts the restriction, add back:
+    #   service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
     # Tags on the load balancer so it shows up in cost reports. Same values as
     # the platform root's default_tags (terraform/platform).
     service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: "Team=platform,Service=platform,Environment=shared,CostCentre=engineering"
