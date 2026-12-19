@@ -1,0 +1,43 @@
+# ExternalDNS: creates and deletes the Route 53 records for the Traefik load balancer.
+# Chart version is pinned to one exact number. No ranges, no floating tags.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: external-dns
+  namespace: argocd
+  annotations:
+    # After Traefik (2), so the Service it watches already exists.
+    argocd.argoproj.io/sync-wave: "3"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    # 1. The chart
+    - repoURL: https://kubernetes-sigs.github.io/external-dns/
+      chart: external-dns
+      targetRevision: 1.24.0
+      helm:
+        releaseName: external-dns
+        valueFiles:
+          - $values/values/external-dns.yaml
+    # 2. This repo, so the chart can read values/external-dns.yaml.
+    - repoURL: git@github.com:team-charlie-coderco1/golden-path-gitops.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: external-dns
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
