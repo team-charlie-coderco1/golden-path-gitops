@@ -6,7 +6,7 @@ owner: team-charlie
 image:
   repository: traefik/whoami
   tag: v1.10.3
-  digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  digest: sha256:43a68d10b9dfcfc3ffbfe4dd42100dc9aeaf29b3a5636c856337a5940f1b4f1c
 port: 8080
 probes:
   liveness:
