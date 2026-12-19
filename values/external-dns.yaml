@@ -1,0 +1,48 @@
+# ExternalDNS values. Chart version: see apps/external-dns.yaml.
+#
+# What it does: watches the Traefik Service. The Service has the annotation
+#   external-dns.alpha.kubernetes.io/hostname: "*.linkly-platform.click"
+# so ExternalDNS creates that record in Route 53 and points it at the load balancer.
+# When the Service is deleted, it deletes the record.
+
+provider:
+  name: aws
+
+# Credentials come from Pod Identity (role linkly-platform-external-dns-role).
+# The service account name must match the association: external-dns in external-dns.
+serviceAccount:
+  create: true
+  name: external-dns
+
+# Only look at Services. The Traefik Service carries the one hostname we need.
+sources:
+  - service
+
+# Only touch this domain.
+domainFilters:
+  - linkly-platform.click
+
+# sync: also delete records when the Service goes away. This is what removes
+# the DNS record at teardown, so nobody has to do it by hand.
+policy: sync
+
+# Ownership marker. ExternalDNS writes a TXT record next to each record it creates,
+# and only changes or deletes records that carry its own owner ID.
+# Records made by hand or by cert-manager are left alone.
+registry: txt
+txtOwnerId: linkly-platform
+txtPrefix: externaldns-
+
+# Check the chart's values.yaml for this version: older charts use a map here,
+# newer ones a list.
+extraArgs:
+  - --aws-zone-type=public
+
+# Small on purpose, to fit the small cluster.
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
