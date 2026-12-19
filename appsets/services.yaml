@@ -8,7 +8,7 @@
 #
 # Reserved names. A folder must NOT be called any of these, because the
 # Application and namespace would clash with a platform app:
-#   root, cert-manager, traefik, monitoring, argocd, default, kube-system
+#   root, cert-manager, traefik, monitoring, external-dns, argocd, default, kube-system
 # The front door must reject these names before it opens the PR.
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
