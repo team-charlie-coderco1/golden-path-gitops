@@ -5,6 +5,7 @@ owner: team-charlie
 image:
   repository: 123456789012.dkr.ecr.eu-west-2.amazonaws.com/demo
   tag: abc1234
+  digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 probes:
   liveness:
     path: /healthz

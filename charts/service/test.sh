@@ -28,6 +28,24 @@ echo "$msg" | grep -q "probes.readiness.path is required" \
   || { echo "   FAIL: the message was not clear:"; echo "$msg"; exit 1; }
 echo "   ok"
 
+echo "3b. a missing or malformed digest fails with a clear message"
+if msg=$(helm template demo . -f "$VALUES" --set image.digest= 2>&1); then
+  echo "   FAIL: it rendered without a digest"; exit 1
+fi
+echo "$msg" | grep -q "image.digest is required" \
+  || { echo "   FAIL: the message was not clear:"; echo "$msg"; exit 1; }
+if msg=$(helm template demo . -f "$VALUES" --set image.digest=latest 2>&1); then
+  echo "   FAIL: it rendered with a tag-like digest"; exit 1
+fi
+echo "$msg" | grep -q "image.digest must look like sha256" \
+  || { echo "   FAIL: the message was not clear:"; echo "$msg"; exit 1; }
+echo "   ok"
+
+echo "3c. the image is rendered by digest"
+grep -Eq 'image: "[^"]+@sha256:[a-f0-9]{64}"' "$OUT" \
+  || { echo "   FAIL: the image is not pulled by digest"; exit 1; }
+echo "   ok"
+
 echo "4. every object has the four labels and the owner annotation"
 python3 - "$OUT" <<'PY'
 import sys, yaml

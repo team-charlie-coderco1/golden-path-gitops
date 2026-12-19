@@ -26,11 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          {{- if .Values.image.digest }}
-          image: "{{ required "image.repository is required" .Values.image.repository }}@{{ .Values.image.digest }}"
-          {{- else }}
-          image: "{{ required "image.repository is required" .Values.image.repository }}:{{ .Values.image.tag }}"
-          {{- end }}
+          image: {{ include "service.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http

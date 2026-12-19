@@ -28,3 +28,13 @@ app.kubernetes.io/managed-by: {{ .Release.Service | quote }}
 {{- define "service.annotations" -}}
 owner: {{ required "owner is required (a person or team to contact)" .Values.owner | quote }}
 {{- end -}}
+
+{{/* The image is always pulled by digest, never by a movable tag. */}}
+{{- define "service.image" -}}
+{{- $repo := required "image.repository is required" .Values.image.repository -}}
+{{- $digest := required "image.digest is required (sha256:..., from the build). Deploy by digest, not by tag." .Values.image.digest -}}
+{{- if not (regexMatch "^sha256:[a-f0-9]{64}$" $digest) -}}
+{{- fail (printf "image.digest must look like sha256:<64 hex characters>, got %q" $digest) -}}
+{{- end -}}
+{{- printf "%s@%s" $repo $digest -}}
+{{- end -}}

@@ -4,7 +4,7 @@
 # The service name is the Helm release name, which Argo CD sets from the folder name.
 #
 # These have no default and the chart stops with a clear message if they are missing:
-#   team, owner, image.repository, image.tag, probes.liveness.path, probes.readiness.path
+#   team, owner, image.repository, image.tag, image.digest, probes.liveness.path, probes.readiness.path
 #
 # Label values (team, environment) may only use letters, numbers, - _ and .
 
@@ -25,7 +25,8 @@ image:
   repository: ""
   # The commit SHA of the build. Also becomes the "version" label.
   tag: ""
-  # Optional. If set (sha256:...), the image is pulled by digest and the tag is only a label.
+  # Required. The image is always pulled by digest (sha256:...), so what runs is
+  # exactly what was built and tested. The tag above is only a label.
   digest: ""
   pullPolicy: IfNotPresent
 
