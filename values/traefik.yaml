@@ -17,7 +17,7 @@ service:
     # Tags on the load balancer so it shows up in cost reports. Same values as
     # the platform root's default_tags (terraform/platform).
     service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: "Team=platform,Service=platform,Environment=shared,CostCentre=engineering"
-    external-dns.alpha.kubernetes.io/hostname: "*.linkly-platform.click"
+    external-dns.kubernetes.io/hostname: "*.linkly-platform.click"
 
 # The Traefik dashboard is not exposed. Nobody should reach it from the internet.
 ingressRoute:
