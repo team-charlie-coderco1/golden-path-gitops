@@ -1,0 +1,21 @@
+# First service on the platform: traefik/whoami, a small public test image.
+# It is deployed by digest, so what runs is exactly what we checked.
+team: platform
+owner: team-charlie
+environment: dev
+
+image:
+  repository: traefik/whoami
+  tag: v1.10.3
+  digest: sha256:43a68d10b9dfcfc3ffbfe4dd42100dc9aeaf29b3a5636c856337a5940f1b4f1c
+
+# whoami answers on /health. The env var moves it off port 80, because the
+# chart runs the container as a non-root user.
+port: 8080
+probes:
+  liveness:
+    path: /health
+  readiness:
+    path: /health
+env:
+  WHOAMI_PORT_NUMBER: "8080"
