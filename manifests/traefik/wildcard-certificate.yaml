@@ -13,7 +13,7 @@ metadata:
 spec:
   secretName: wildcard-tls
   issuerRef:
-    name: letsencrypt-staging # change to letsencrypt-production once staging works
+    name: letsencrypt-production # staging proved the flow on 19-12; production is trusted by browsers
     kind: ClusterIssuer
   dnsNames:
     - "*.linkly-platform.click"
