@@ -1,0 +1,13 @@
+# The smallest values file that renders. Used by test.sh.
+# The account ID and names are made up for the test.
+team: payments
+owner: team-charlie
+image:
+  repository: 123456789012.dkr.ecr.eu-west-2.amazonaws.com/demo
+  tag: abc1234
+  digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+probes:
+  liveness:
+    path: /healthz
+  readiness:
+    path: /readyz

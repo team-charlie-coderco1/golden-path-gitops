@@ -1,0 +1,6 @@
+apiVersion: v2
+name: service
+description: Shared chart for Linkly web services. One chart for every service, so they all look the same when something goes wrong.
+type: application
+version: 0.1.0
+appVersion: "0.0.0"
