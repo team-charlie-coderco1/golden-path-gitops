@@ -1,7 +1,7 @@
 # ExternalDNS values. Chart version: see apps/external-dns.yaml.
 #
 # What it does: watches the Traefik Service. The Service has the annotation
-#   external-dns.alpha.kubernetes.io/hostname: "*.linkly-platform.click"
+#   external-dns.kubernetes.io/hostname: "*.linkly-platform.click"
 # so ExternalDNS creates that record in Route 53 and points it at the load balancer.
 # When the Service is deleted, it deletes the record.
 
