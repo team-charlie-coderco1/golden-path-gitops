@@ -7,7 +7,7 @@ environment: prod
 image:
   repository: traefik/whoami
   tag: v1.10.3
-  digest: sha256:43a68d10b9dfcfc3ffbfe4dd42100dc9aeaf29b3a5636c856337a5940f1b4f1c
+  digest: sha256:02d8fe035f170f91cbb5e458a57f4cefab747436f8244a0eb2d66785fe5e565f
 
 # whoami answers on /health. The env var moves it off port 80, because the
 # chart runs the container as a non-root user.
