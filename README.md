@@ -37,6 +37,32 @@ kubectl apply -n argocd -f bootstrap/root-app.yaml
  
 From then on, Argo installs the platform apps by itself, in this order: cert-manager first, then Traefik and monitoring.
  
+## How Argo CD reads this repo
+ 
+Argo CD reads this private repo with a read-only deploy key, so every `repoURL` for this repo is an SSH address (`git@github.com:yassinsuleiman/golden-path-gitops.git`).
+ 
+- **Public key:** added on GitHub under Settings, Deploy keys, titled `argocd-readonly`, with "Allow write access" off. Only the repo owner (`yassinsuleiman`) can add or remove it.
+- **Private key:** stored in AWS SSM Parameter Store as a SecureString, `/golden-path/argocd/gitops-deploy-key` in `eu-west-2`. It is never in this repo. It was created by hand, outside Terraform, and it is kept when the platform is torn down.
+- **In the cluster:** a Secret called `gitops-repo` in the `argocd` namespace. The cluster is torn down between sessions, so recreate it after every rebuild:
+ 
+```bash
+umask 077
+aws ssm get-parameter --profile team-charlie --region eu-west-2 \
+  --name /golden-path/argocd/gitops-deploy-key --with-decryption \
+  --query Parameter.Value --output text > /tmp/argocd-key
+ 
+kubectl -n argocd create secret generic gitops-repo \
+  --from-literal=type=git \
+  --from-literal=url=git@github.com:yassinsuleiman/golden-path-gitops.git \
+  --from-file=sshPrivateKey=/tmp/argocd-key
+kubectl -n argocd label secret gitops-repo argocd.argoproj.io/secret-type=repository
+ 
+rm -f /tmp/argocd-key
+```
+ 
+- **Check it worked:** in the Argo CD UI, Settings, Repositories, the repo shows **Successful**.
+- **To rotate the key:** make a new pair with `ssh-keygen -t ed25519 -f ~/.ssh/golden-path-gitops-argocd -N "" -C "argocd-readonly"`, ask the owner to replace the deploy key on GitHub with the new `.pub`, update the SSM parameter (`aws ssm put-parameter ... --overwrite`), then recreate the Secret.
+ 
 ## Add a service
  
 Create `services/<name>/values.yaml` and merge it to `main`. Argo creates an Application and a namespace with the same name within a few minutes. Delete the folder and the service is removed.
