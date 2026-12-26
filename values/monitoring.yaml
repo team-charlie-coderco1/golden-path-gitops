@@ -56,6 +56,10 @@ prometheus:
 
 grafana:
   enabled: true
+  admin:
+    existingSecret: grafana-admin-credentials
+    userKey: admin-user
+    passwordKey: admin-password
   deploymentStrategy:
     type: Recreate
   persistence:
@@ -68,10 +72,10 @@ grafana:
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 256Mi
     limits:
       cpu: 200m
-      memory: 256Mi # enough for a few dashboards and one or two viewers
+      memory: 512Mi
   sidecar:
     resources:
       requests:
