@@ -27,11 +27,18 @@ prometheus:
     retention: 2d
     # Stop at 1GB even if two days is not reached, so the disk never fills.
     retentionSize: 1GB
-    # Data goes on a temporary disk (emptyDir), not an EBS volume. Nothing to
-    # pay for or clean up at teardown. The cost: data is lost when the pod restarts.
+    persistentVolumeClaimRetentionPolicy:
+      whenDeleted: Delete
+      whenScaled: Retain
     storageSpec:
-      emptyDir:
-        sizeLimit: 2Gi # a little more than retentionSize
+      volumeClaimTemplate:
+        spec:
+          storageClassName: monitoring-gp3
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 10Gi
     resources:
       requests:
         cpu: 200m
@@ -49,9 +56,15 @@ prometheus:
 
 grafana:
   enabled: true
-  # No saved disk for Grafana. Dashboards come from the chart and from code.
+  deploymentStrategy:
+    type: Recreate
   persistence:
-    enabled: false
+    enabled: true
+    type: pvc
+    storageClassName: monitoring-gp3
+    accessModes:
+      - ReadWriteOnce
+    size: 5Gi
   resources:
     requests:
       cpu: 50m
@@ -106,3 +119,18 @@ kubeControllerManager:
   enabled: false
 kubeProxy:
   enabled: false
+
+extraManifests:
+  - apiVersion: storage.k8s.io/v1
+    kind: StorageClass
+    metadata:
+      name: monitoring-gp3
+      annotations:
+        argocd.argoproj.io/sync-wave: "-1"
+    provisioner: ebs.csi.aws.com
+    parameters:
+      type: gp3
+      encrypted: "true"
+    reclaimPolicy: Delete
+    volumeBindingMode: WaitForFirstConsumer
+    allowVolumeExpansion: true
