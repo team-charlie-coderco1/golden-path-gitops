@@ -1,0 +1,41 @@
+{{- if and .Values.monitoring.enabled .Values.monitoring.alerts.enabled }}
+{{- $sel := include "service.trafficSelector" . }}
+{{- $all := printf "traefik_service_requests_total{service=~\"%s\"}" $sel }}
+{{- $bad := printf "traefik_service_requests_total{service=~\"%s\",code=~\"5..\"}" $sel }}
+{{- $dur := printf "traefik_service_request_duration_seconds_bucket{service=~\"%s\"}" $sel }}
+# Two alerts per service. Each carries the team label, so you can see who owns it.
+# There is no Alertmanager yet (values/monitoring.yaml), so an alert fires and shows in
+# Prometheus and Grafana, but nobody is notified.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "service.name" . }}
+  labels:
+    {{- include "service.labels" . | nindent 4 }}
+  annotations:
+    {{- include "service.annotations" . | nindent 4 }}
+spec:
+  groups:
+    - name: {{ include "service.name" . }}
+      rules:
+        - alert: ServiceHighErrorRate
+          expr: {{ printf "(100 * sum(rate(%s[5m])) / sum(rate(%s[5m])) > %v) and (sum(rate(%s[5m])) > %v)" $bad $all .Values.monitoring.alerts.errorRatePercent $all .Values.monitoring.alerts.minRequestsPerSecond | quote }}
+          for: {{ .Values.monitoring.alerts.for | quote }}
+          labels:
+            severity: warning
+            team: {{ .Values.team | quote }}
+            service: {{ include "service.name" . | quote }}
+            environment: {{ .Values.environment | quote }}
+          annotations:
+            summary: {{ printf "%s: more than %v%% of requests are failing (5xx)" (include "service.name" .) .Values.monitoring.alerts.errorRatePercent | quote }}
+        - alert: ServiceSlow
+          expr: {{ printf "histogram_quantile(0.95, sum by (le) (rate(%s[5m]))) > %v" $dur .Values.monitoring.alerts.latencySeconds | quote }}
+          for: {{ .Values.monitoring.alerts.for | quote }}
+          labels:
+            severity: warning
+            team: {{ .Values.team | quote }}
+            service: {{ include "service.name" . | quote }}
+            environment: {{ .Values.environment | quote }}
+          annotations:
+            summary: {{ printf "%s: the slowest 5%% of requests take longer than %v seconds" (include "service.name" .) .Values.monitoring.alerts.latencySeconds | quote }}
+{{- end }}

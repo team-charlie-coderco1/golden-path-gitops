@@ -36,3 +36,10 @@ resources:
 # TLS: the wildcard certificate comes from manifests/traefik/ (a Certificate for
 # *.<domain> and a TLSStore named "default" that points at it). Traefik uses it
 # for every host that does not bring its own certificate.
+
+# Metrics for Prometheus (CHT-04). Traefik exports them by default; this adds the Service
+# that the monitoring stack scrapes (see additionalServiceMonitors in values/monitoring.yaml).
+metrics:
+  prometheus:
+    service:
+      enabled: true

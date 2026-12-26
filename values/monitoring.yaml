@@ -8,6 +8,20 @@ alertmanager:
   enabled: false
 
 prometheus:
+  # Read Traefik's metrics. Every service's dashboard and alerts are built on these.
+  # It lives here, not in Traefik's values, so the CRD always exists when it is created.
+  additionalServiceMonitors:
+    - name: traefik
+      selector:
+        matchLabels:
+          app.kubernetes.io/name: traefik
+          app.kubernetes.io/component: metrics
+      namespaceSelector:
+        matchNames: [traefik]
+      endpoints:
+        - port: metrics
+          path: /metrics
+          interval: 30s
   prometheusSpec:
     # Keep two days of data. Short on purpose: the cluster does not live long.
     retention: 2d
@@ -29,6 +43,9 @@ prometheus:
     # ones with this chart's label. Without this, the services' own dashboards stay empty.
     serviceMonitorSelectorNilUsesHelmValues: false
     podMonitorSelectorNilUsesHelmValues: false
+    # Same for alert rules. The default only loads rules with this chart's own label,
+    # so the alert rules that come with each service would never load.
+    ruleSelectorNilUsesHelmValues: false
 
 grafana:
   enabled: true

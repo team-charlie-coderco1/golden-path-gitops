@@ -64,3 +64,17 @@ ingress:
   enabled: true
   # Leave empty to use <name>.<domain>
   host: ""
+
+# Monitoring (CHT-04). The numbers come from Traefik, so any web service gets them.
+monitoring:
+  # A Grafana dashboard for the service.
+  enabled: true
+  alerts:
+    # Two alerts that carry the team label: too many 5xx, and slow responses.
+    enabled: true
+    errorRatePercent: 5
+    # Traefik's latency buckets are 0.1, 0.3, 1.2 and 5 seconds, so use one of those.
+    latencySeconds: 1.2
+    # Ignore the error rate when there is almost no traffic.
+    minRequestsPerSecond: 0.05
+    for: 2m

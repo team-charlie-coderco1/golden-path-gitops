@@ -1,0 +1,51 @@
+{{- if .Values.monitoring.enabled }}
+{{- $sel := include "service.trafficSelector" . }}
+{{- $all := printf "traefik_service_requests_total{service=~\"%s\"}" $sel }}
+{{- $bad := printf "traefik_service_requests_total{service=~\"%s\",code=~\"5..\"}" $sel }}
+{{- $dur := printf "traefik_service_request_duration_seconds_bucket{service=~\"%s\"}" $sel }}
+# A Grafana dashboard for this service. Grafana's sidecar loads any ConfigMap with the
+# label grafana_dashboard: "1". The numbers come from Traefik (the edge), so every web
+# service gets request rate, error rate and latency without changing its code.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "service.name" . }}-dashboard
+  labels:
+    {{- include "service.labels" . | nindent 4 }}
+    grafana_dashboard: "1"
+  annotations:
+    {{- include "service.annotations" . | nindent 4 }}
+data:
+  {{ include "service.name" . }}.json: |
+    {
+      "uid": {{ printf "svc-%s" (include "service.name" .) | trunc 40 | toJson }},
+      "title": {{ printf "Service: %s" (include "service.name" .) | toJson }},
+      "tags": ["golden-path", {{ .Values.team | toJson }}],
+      "schemaVersion": 39,
+      "time": {"from": "now-1h", "to": "now"},
+      "refresh": "30s",
+      "panels": [
+        {
+          "id": 1, "type": "timeseries", "title": "Request rate (requests per second)",
+          "gridPos": {"h": 8, "w": 8, "x": 0, "y": 0},
+          "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+          "targets": [{"refId": "A", "legendFormat": "all", "expr": {{ printf "sum(rate(%s[5m]))" $all | toJson }}}]
+        },
+        {
+          "id": 2, "type": "timeseries", "title": "Error rate (% of requests that were 5xx)",
+          "gridPos": {"h": 8, "w": 8, "x": 8, "y": 0},
+          "fieldConfig": {"defaults": {"unit": "percent", "min": 0}, "overrides": []},
+          "targets": [{"refId": "A", "legendFormat": "5xx", "expr": {{ printf "100 * sum(rate(%s[5m])) / sum(rate(%s[5m]))" $bad $all | toJson }}}]
+        },
+        {
+          "id": 3, "type": "timeseries", "title": "Latency (seconds)",
+          "gridPos": {"h": 8, "w": 8, "x": 16, "y": 0},
+          "fieldConfig": {"defaults": {"unit": "s", "min": 0}, "overrides": []},
+          "targets": [
+            {"refId": "A", "legendFormat": "p50", "expr": {{ printf "histogram_quantile(0.5, sum by (le) (rate(%s[5m])))" $dur | toJson }}},
+            {"refId": "B", "legendFormat": "p95", "expr": {{ printf "histogram_quantile(0.95, sum by (le) (rate(%s[5m])))" $dur | toJson }}}
+          ]
+        }
+      ]
+    }
+{{- end }}
