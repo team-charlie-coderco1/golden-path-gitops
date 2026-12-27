@@ -21,6 +21,7 @@ prometheus:
       endpoints:
         - port: metrics
           path: /metrics
+          honorLabels: true  # keep Traefik's own service label
           interval: 30s
   prometheusSpec:
     # Keep two days of data. Short on purpose: the cluster does not live long.
