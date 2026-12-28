@@ -1,0 +1,18 @@
+# Created by the front door. The image below is a placeholder (traefik/whoami) so the
+# service is live straight away. The service's own build replaces it by changing
+# image.repository, image.tag and image.digest in a PR.
+team: platform
+owner: AamirKT
+environment: dev
+image:
+  repository: traefik/whoami
+  tag: v1.10.3
+  digest: sha256:02d8fe035f170f91cbb5e458a57f4cefab747436f8244a0eb2d66785fe5e565f
+port: 8080
+probes:
+  liveness:
+    path: /health
+  readiness:
+    path: /health
+env:
+  WHOAMI_PORT_NUMBER: "8080"
