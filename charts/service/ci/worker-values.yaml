@@ -1,0 +1,9 @@
+# Used by test.sh: a worker has no port and no probes.
+workload: worker
+team: platform
+owner: example
+environment: dev
+image:
+  repository: traefik/whoami
+  tag: v1.10.3
+  digest: sha256:02d8fe035f170f91cbb5e458a57f4cefab747436f8244a0eb2d66785fe5e565f

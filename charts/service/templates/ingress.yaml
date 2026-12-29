@@ -1,4 +1,4 @@
-{{- if .Values.ingress.enabled }}
+{{- if and .Values.ingress.enabled (eq (include "service.workload" .) "web") }}
 {{- $host := default (printf "%s.%s" (include "service.name" .) .Values.domain) .Values.ingress.host }}
 # No secretName on purpose: Traefik serves the default wildcard certificate (the TLSStore).
 apiVersion: networking.k8s.io/v1
