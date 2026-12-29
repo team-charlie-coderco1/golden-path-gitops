@@ -7,10 +7,8 @@ This repository defines everything Argo CD runs on the Linkly platform cluster. 
 ## How it works
 
 ```
-AWS CodeBuild
-        |
-        '-- bootstrap/root-app.yaml
-                |
+bootstrap/root-app.yaml
+              |
                 |-- apps/       cert-manager, Traefik, ExternalDNS, monitoring
                 |
                 '-- appsets/    one Application per service environment
