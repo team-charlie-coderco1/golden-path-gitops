@@ -5,14 +5,14 @@ team: platform
 owner: AamirKT
 environment: prod
 image:
-  repository: traefik/whoami
-  tag: v1.10.3
-  digest: sha256:02d8fe035f170f91cbb5e458a57f4cefab747436f8244a0eb2d66785fe5e565f
+  repository: 673664038538.dkr.ecr.eu-west-2.amazonaws.com/linkly-svc-fulldemo
+  tag: f98c2061bfc6b29c6c29a526691f7474a4151a8d
+  digest: sha256:e877876d3d914770cabe9d260ccffc098a974c37f45fe0958a0f56cf05a486b1
 port: 8080
 probes:
   liveness:
-    path: /health
+    path: /healthz
   readiness:
-    path: /health
+    path: /readyz
 env:
   WHOAMI_PORT_NUMBER: "8080"
