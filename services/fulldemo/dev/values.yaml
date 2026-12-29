@@ -7,7 +7,7 @@ environment: dev
 image:
   repository: 673664038538.dkr.ecr.eu-west-2.amazonaws.com/linkly-svc-fulldemo
   tag: bf9ac279470130deb16405c16ebd606524fbdf58
-  digest: sha256:765c8a510081904cbe4893bf55463b9908298346e55108d8f53fd6d2592f9809
+  digest: sha256:e877876d3d914770cabe9d260ccffc098a974c37f45fe0958a0f56cf05a486b1
 port: 8080
 probes:
   liveness:
