@@ -67,4 +67,40 @@ for doc in yaml.safe_load_all(open(sys.argv[1])):
 sys.exit(1 if bad else 0)
 PY
 
+echo "5. a worker renders only a Deployment and a ServiceAccount, with no port and no probes"
+WOUT="$(mktemp)"; trap 'rm -f "$OUT" "$WOUT"' EXIT
+helm lint . -f ci/worker-values.yaml
+helm template demo . -f ci/worker-values.yaml > "$WOUT"
+python3 - "$WOUT" <<'PY'
+import sys, yaml
+docs = [d for d in yaml.safe_load_all(open(sys.argv[1])) if d]
+kinds = sorted(d["kind"] for d in docs)
+assert kinds == ["Deployment", "ServiceAccount"], f"a worker rendered {kinds}"
+c = [d for d in docs if d["kind"] == "Deployment"][0]["spec"]["template"]["spec"]["containers"][0]
+for k in ("ports", "livenessProbe", "readinessProbe"):
+    assert k not in c, f"a worker must not have {k}"
+print("   ok:", ", ".join(kinds))
+PY
+
+echo "6. a web service still renders a Service, an Ingress, probes, a dashboard and alerts"
+python3 - "$OUT" <<'PY'
+import sys, yaml
+docs = [d for d in yaml.safe_load_all(open(sys.argv[1])) if d]
+kinds = {d["kind"] for d in docs}
+need = {"Deployment", "Service", "Ingress", "ServiceAccount", "ConfigMap", "PrometheusRule"}
+assert need <= kinds, f"missing: {sorted(need - kinds)}"
+c = [d for d in docs if d["kind"] == "Deployment"][0]["spec"]["template"]["spec"]["containers"][0]
+for k in ("ports", "livenessProbe", "readinessProbe"):
+    assert k in c, f"a web service lost {k}"
+print("   ok:", ", ".join(sorted(kinds)))
+PY
+
+echo "7. an unknown workload fails with a clear message"
+if msg=$(helm template demo . -f "$VALUES" --set workload=cron 2>&1); then
+  echo "   FAIL: it rendered an unknown workload"; exit 1
+fi
+echo "$msg" | grep -q "workload must be web or worker" \
+  || { echo "   FAIL: the message was not clear:"; echo "$msg"; exit 1; }
+echo "   ok"
+
 echo "All checks passed."

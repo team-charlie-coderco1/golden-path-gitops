@@ -15,6 +15,12 @@ owner: ""
 # Becomes the "environment" label.
 environment: dev
 
+# What kind of workload this is.
+#   web    (default) has a web address, a Service, an Ingress, health-check paths, a dashboard and alerts.
+#   worker runs in the background: none of those. It needs no port and no probes.
+#          (The dashboard and alerts read web traffic, so a worker has none yet.)
+workload: web
+
 # The service is served at https://<name>.<domain>
 domain: linkly-platform.click
 

@@ -28,6 +28,7 @@ spec:
         - name: app
           image: {{ include "service.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+{{- if eq (include "service.workload" .) "web" }}
           ports:
             - name: http
               containerPort: {{ .Values.port }}
@@ -43,6 +44,7 @@ spec:
               port: http
             initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
             periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+{{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           securityContext:
